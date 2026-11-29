@@ -19,7 +19,7 @@ export default function Safety() {
 
   return (
     <>
-      <PageHead eyebrow="SAFETY INFORMATION" title={<>GAS <em>SAFETY.</em></>} lead="A few minutes of care keeps your kitchen safe. Here is what we tell every customer." />
+      <PageHead eyebrow="SAFETY INFORMATION" title={<>Gas <em>safety.</em></>} lead="A few minutes of care keeps your kitchen safe. Here is what we tell every customer." />
 
       <section className="page-body">
         <div className="panel panel-alert">

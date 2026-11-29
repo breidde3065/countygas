@@ -1,21 +1,21 @@
 import { useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { api, useCatalog } from '../api';
+import { api, buildStatic, useCatalog } from '../api';
 import { useSettings } from '../settings';
-import { kes, status, useBranch, usePageTitle } from '../lib';
+import { kes, usePageTitle } from '../lib';
 import { PageHead } from '../ui';
 
 type Kind = 'refill' | 'fresh';
 type Line = { id: number; size: string; kind: Kind; qty: number; brand: string };
-type Errors = Partial<Record<'name' | 'phone' | 'branch' | 'location', string>>;
+type Errors = Partial<Record<'name' | 'phone' | 'location' | 'brand', string>>;
 type Option = { value: string; title: string; text?: string };
-type Receipt = { ref: string; branchName: string; branchPhone: string; mode: 'delivery' | 'pickup'; lines: { label: string; amount: number }[]; total: number; deliveryFee: number };
+type Receipt = { ref: string; mode: 'delivery' | 'pickup'; lines: { label: string; amount: number }[]; total: number; deliveryFee: number };
 
 let nextId = 1;
 const normalisePhone = (v: string) => v.replace(/[\s-]/g, '');
 const validPhone = (v: string) => /^(?:\+?254|0)?[17]\d{8}$/.test(normalisePhone(v));
-const label = (l: Line) => `${l.qty} x ${l.size} kg ${l.kind === 'refill' ? 'refill' : 'new cylinder'}${l.brand ? ` (${l.brand})` : ''}`;
+const label = (l: Line) => `${l.qty} x ${l.size} kg${l.brand ? ` ${l.brand}` : ''}`;
 
 function Field({ id, label: text, error, hint, children }: { id: string; label: string; error?: string; hint?: string; children: ReactNode }) {
   return (
@@ -58,7 +58,7 @@ function Stepper({ id, value, onChange }: { id: string; value: number; onChange:
 
 export default function Order() {
   usePageTitle('Order');
-  const { branches,  sizes } = useSettings();
+  const { business, sizes } = useSettings();
   const catalog = useCatalog();
   const stockBrandsFor = (size: string) =>
   Array.from(
@@ -76,7 +76,6 @@ export default function Order() {
     )
   ).sort((a, b) => a.localeCompare(b));
   const [params] = useSearchParams();
-  const { branch, setBranch } = useBranch();
 
   const priceOf = (l: Line) => {
     // a matching admin product wins, then the standard price for that size
@@ -86,6 +85,14 @@ export default function Order() {
     return l.kind === 'refill' ? base.refill : base.fresh;
   };
 
+  const accessoryList = (() => {
+    const live = catalog.filter((p) => p.category === 'accessory' && p.inStock);
+    return live.length ? live : buildStatic(sizes).filter((p) => p.category === 'accessory');
+  })();
+  const [acc, setAcc] = useState<Record<string, number>>({});
+  const setAccQty = (id: string, n: number) => setAcc((a) => ({ ...a, [id]: Math.min(10, Math.max(0, n)) }));
+  const pickedAcc = accessoryList.filter((p) => (acc[p.id] ?? 0) > 0).map((p) => ({ p, qty: acc[p.id] }));
+
   const defaultSize = (sizes.find((s) => s.kg === '13') ?? sizes[0]).kg;
   const sizeParam = params.get('size');
   //const accessory = params.get('accessory');
@@ -94,7 +101,6 @@ export default function Order() {
   ]);
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
-  const [branchId, setBranchId] = useState(branch?.id ?? '');
   const [mode, setMode] = useState('delivery');
   const [location, setLocation] = useState('');
   const [payment, setPayment] = useState('M-Pesa on delivery');
@@ -104,8 +110,7 @@ export default function Order() {
   const [sendError, setSendError] = useState('');
   const [receipt, setReceipt] = useState<Receipt | null>(null);
 
-  const chosen = branches.find((b) => b.id === branchId);
-  const total = lines.reduce((sum, l) => sum + priceOf(l) * l.qty, 0);
+  const total = lines.reduce((sum, l) => sum + priceOf(l) * l.qty, 0) + pickedAcc.reduce((t, a) => t + a.p.price * a.qty, 0);
   const update = (id: number, patch: Partial<Line>) => setLines((ls) => ls.map((l) => (l.id === id ? { ...l, ...patch } : l)));
   const clampQty = (n: number) => Math.min(20, Math.max(1, n));
 
@@ -115,28 +120,29 @@ export default function Order() {
     const next: Errors = {};
     if (!name.trim()) next.name = 'Enter your name so the rider knows who to ask for.';
     if (!validPhone(phone)) next.phone = 'Enter a Kenyan mobile number, for example 0712 345 678.';
-    if (!chosen) next.branch = 'Choose the branch you want to order from.';
+    if (lines.some((l) => stockBrandsFor(l.size).length > 0 && !l.brand)) next.brand = 'Choose a brand for each cylinder so we can show the right price.';
     if (mode === 'delivery' && !location.trim()) next.location = 'Add your estate, road and a nearby landmark.';
     setErrors(next);
     const first = Object.keys(next)[0];
-    if (first || !chosen) {
+    if (first) {
       if (first) document.getElementById(first)?.focus();
       return;
     }
 
     setSending(true);
     setSendError('');
-    const deliveryFee = mode === 'delivery' ? chosen.delivery.fee : 0;
     try {
       const saved = await api<{ ref: string }>('/api/orders', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          name: name.trim(), phone: normalisePhone(phone), branchId: chosen.id, branchName: chosen.name, mode, location: location.trim(), payment, deliveryFee,
-          items: lines.map((l) => ({ size: l.size, kind: l.kind, qty: l.qty, brand: l.brand, unitPrice: priceOf(l) })),
+          name: name.trim(), phone: normalisePhone(phone), branchId: mode, location: location.trim(), payment,
+          items: [
+            ...lines.map((l) => ({ size: l.size, kind: 'refill', qty: l.qty, brand: l.brand, unitPrice: priceOf(l) })),
+            ...pickedAcc.map((a) => ({ size: '', kind: 'accessory', name: a.p.name, qty: a.qty, brand: '', unitPrice: a.p.price })),
+          ],
         }),
       });
-      setBranch(chosen.id);
       try {
         window.sessionStorage.setItem(
           'county-gas-track-phone',
@@ -145,11 +151,11 @@ export default function Order() {
       } catch {
   
       }
-      setReceipt({ ref: saved.ref, branchName: chosen.name, branchPhone: chosen.phone, mode: mode as Receipt['mode'], lines: lines.map((l) => ({ label: label(l), amount: priceOf(l) * l.qty })), total, deliveryFee });
+      setReceipt({ ref: saved.ref, mode: mode as Receipt['mode'], lines: [...lines.map((l) => ({ label: label(l), amount: priceOf(l) * l.qty })), ...pickedAcc.map((a) => ({ label: `${a.qty} x ${a.p.name}`, amount: a.p.price * a.qty }))], total, deliveryFee: 0 });
       window.scrollTo(0, 0);
     } catch (err) {
       const x = err as Error & { status?: number };
-      setSendError(x.status === 400 || x.status === 429 ? x.message : 'We couldn’t send your order just now. Please try again, or call the branch to place it.');
+      setSendError(x.status === 400 || x.status === 429 ? x.message : 'We couldn’t send your order just now. Please try again, or call us to place it.');
     } finally {
       setSending(false);
     }
@@ -164,7 +170,7 @@ export default function Order() {
   if (receipt) {
     return (
       <>
-        <PageHead eyebrow="ORDER" title={<>ORDER <em>SENT.</em></>} lead={`Your order is with the ${receipt.branchName} branch. They’ll contact you to confirm the price and delivery time.`} />
+        <PageHead eyebrow="ORDER" title={<>Order <em>sent.</em></>} lead="Your order is with our team. We’ll contact you to confirm the price and delivery time." />
         <section className="page-body">
           <div className="panel done">
             <div className="done-mark" aria-hidden="true">✓</div>
@@ -174,12 +180,12 @@ export default function Order() {
             <p className="panel-note">Keep it to track your order.</p>
             <dl className="kv">
               {receipt.lines.map((l, i) => (<div key={i}><dt>{l.label}</dt><dd>{kes(l.amount)}</dd></div>))}
-              <div><dt>Cylinders total</dt><dd><strong>{kes(receipt.total)}</strong></dd></div>
-              <div><dt>{receipt.mode === 'delivery' ? 'Delivery fee' : 'Pickup'}</dt><dd>{receipt.mode === 'delivery' ? kes(receipt.deliveryFee) : 'From the branch'}</dd></div>
+              <div><dt>Total</dt><dd><strong>{kes(receipt.total)}</strong></dd></div>
+              <div><dt>{receipt.mode === 'delivery' ? 'Delivery' : 'Pickup'}</dt><dd>{receipt.mode === 'delivery' ? 'Fee confirmed by our team' : 'Collect from your branch'}</dd></div>
             </dl>
             <div className="actions">
               <Link className="button button-dark" to={`/track?ref=${receipt.ref}`}>Track this order</Link>
-              <a className="button button-soft" href={`tel:${receipt.branchPhone}`}>Call {receipt.branchName}</a>
+              <a className="button button-soft" href={`tel:${business.phone}`}>Call us</a>
               <button type="button" className="button button-soft" onClick={startAnother}>Place another order</button>
             </div>
           </div>
@@ -190,7 +196,7 @@ export default function Order() {
 
   return (
     <>
-      <PageHead eyebrow="ORDER" title={<>ORDER YOUR <em>GAS.</em></>} lead="Tell us what you need. Your branch will contact you to confirm the price and delivery time." />
+      <PageHead eyebrow="ORDER" title={<>Order your <em>gas.</em></>} lead="Tell us what you need. Our team will contact you to confirm the price and delivery time." />
 
       <section className="page-body">
         <form className="order-grid" onSubmit={submit} noValidate>
@@ -205,19 +211,12 @@ export default function Order() {
                   </div>
                   <Choices compact name={`size-${l.id}`} label="Size" value={l.size} onChange={(v) => update(l.id, { size: v, brand: '' })}
                     options={sizes.map((s) => ({ value: s.kg, title: `${s.kg} kg` }))} />
-                  <Choices name={`kind-${l.id}`} label="Type" value={l.kind} onChange={(v) => update(l.id, { kind: v as Kind })}
-                    options={[
-                      { value: 'refill', title: 'Refill', text: kes(priceOf({ ...l, kind: 'refill' })) },
-                      { value: 'fresh', title: 'New cylinder', text: kes(priceOf({ ...l, kind: 'fresh' })) },
-                    ]} />
                   <div className="line-fields">
-                    <Field id={`brand-${l.id}`} label="Brand">
+                    <Field id={`brand-${l.id}`} label="Brand" error={i === 0 ? errors.brand : undefined}>
                       <select id={`brand-${l.id}`} value={l.brand} onChange={(e) => update(l.id, { brand: e.target.value })}>
-                        <option value="">Any brand</option>
+                        <option value="">{stockBrandsFor(l.size).length ? 'Choose a brand' : `Standard · ${kes(priceOf(l))}`}</option>
                         {stockBrandsFor(l.size).map((b) => (
-                           <option key={b} value={b}>
-                             {b}
-                           </option>
+                          <option key={b} value={b}>{b} · {kes(priceOf({ ...l, brand: b }))}</option>
                         ))}
                       </select>
                     </Field>
@@ -232,6 +231,21 @@ export default function Order() {
                   Add another item
                 </button>
               )}
+              {accessoryList.length > 0 && (
+                <div className="acc-block">
+                  <h3 className="acc-title">Accessories <span>(optional)</span></h3>
+                  {accessoryList.map((p) => (
+                    <div className="acc-row" key={p.id}>
+                      <span><strong>{p.name}</strong><small>{kes(p.price)}</small></span>
+                      <div className="stepper">
+                        <button type="button" aria-label={`Remove one ${p.name}`} disabled={(acc[p.id] ?? 0) <= 0} onClick={() => setAccQty(p.id, (acc[p.id] ?? 0) - 1)}>−</button>
+                        <span className="acc-qty" aria-live="polite">{acc[p.id] ?? 0}</span>
+                        <button type="button" aria-label={`Add one ${p.name}`} onClick={() => setAccQty(p.id, (acc[p.id] ?? 0) + 1)}>+</button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </fieldset>
 
             <fieldset className="form-block">
@@ -243,11 +257,6 @@ export default function Order() {
                 <Field id="phone" label="Phone number" error={errors.phone}>
                   <input id="phone" type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} aria-invalid={!!errors.phone} aria-describedby="phone-note" />
                 </Field>
-              </div>
-              <div id="branch" tabIndex={-1}>
-                <Choices name="branch" label="Branch" value={branchId} onChange={setBranchId}
-                  options={branches.map((b) => ({ value: b.id, title: b.name, text: status(b).label }))} />
-                {errors.branch && <p className="field-error" role="alert">{errors.branch}</p>}
               </div>
             </fieldset>
 
@@ -273,20 +282,21 @@ export default function Order() {
             <h2 className="panel-title">Summary</h2>
             <dl className="kv">
               {lines.map((l) => (
-                <div key={l.id}><dt>{l.qty} x {l.size} kg {l.kind === 'refill' ? 'refill' : 'new'}</dt><dd>{kes(priceOf(l) * l.qty)}</dd></div>
+                <div key={l.id}><dt>{label(l)}</dt><dd>{kes(priceOf(l) * l.qty)}</dd></div>
               ))}
-              <div><dt>Cylinders total</dt><dd><strong>{kes(total)}</strong></dd></div>
-              <div><dt>Delivery</dt><dd>{mode === 'pickup' ? 'None' : chosen ? kes(chosen.delivery.fee) : 'Choose a branch'}</dd></div>
+              {pickedAcc.map((a) => (<div key={a.p.id}><dt>{a.qty} x {a.p.name}</dt><dd>{kes(a.p.price * a.qty)}</dd></div>))}
+              <div><dt>Total</dt><dd><strong>{kes(total)}</strong></dd></div>
+              <div><dt>Delivery</dt><dd>{mode === 'pickup' ? 'None' : 'Confirmed by our team'}</dd></div>
             </dl>
-            <p className="panel-note">The branch confirms the final price, brand availability and timing with you.</p>
+            <p className="panel-note">We confirm the final price, brand availability and timing with you.</p>
             <button type="submit" className="button button-dark panel-action" disabled={sending}>{sending ? 'Sending your order…' : 'Send order'}</button>
             {sendError && (
               <div role="alert">
                 <p className="field-error">{sendError}</p>
-                {chosen && <div className="actions"><a className="button button-soft" href={`tel:${chosen.phone}`}>Call {chosen.name}</a></div>}
+                <div className="actions"><a className="button button-soft" href={`tel:${business.phone}`}>Call us</a></div>
               </div>
             )}
-            <p className="panel-note">We save your order details so the branch can process and track it.</p>
+            <p className="panel-note">We save your order details so we can process and track it.</p>
           </aside>
         </form>
       </section>

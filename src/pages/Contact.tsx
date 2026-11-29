@@ -1,5 +1,5 @@
 import { useSettings } from '../settings';
-import { t12, useBranch, usePageTitle, waLink } from '../lib';
+import { t12, useBranch, usePageTitle, waLink, prettyPhone } from '../lib';
 import { BranchPicker, OpenBadge, PageHead } from '../ui';
 
 export default function Contact() {
@@ -12,7 +12,7 @@ export default function Contact() {
 
   return (
     <>
-      <PageHead eyebrow="CONTACT" title={<>LET'S TALK <em>GAS.</em></>} lead="Call, message or visit. Pick your branch for its own number, hours and map." />
+      <PageHead eyebrow="CONTACT" title={<>Let’s talk <em>gas.</em></>} lead="Call, message or visit. Pick your branch for its own number, hours and map." />
 
       <section className="page-body">
         <BranchPicker value={b.id} onChange={setBranch} />
@@ -27,7 +27,7 @@ export default function Contact() {
               <a className="button button-soft" href={`https://www.google.com/maps/dir/?api=1&destination=${q}`} {...ext}>Directions</a>
             </div>
             <dl className="kv">
-              <div><dt>Phone</dt><dd>{b.phone}</dd></div>
+              <div><dt>Phone</dt><dd>{prettyPhone(b.phone)}</dd></div>
               <div><dt>Email</dt><dd><a className="inline-link" href={`mailto:${business.email}`}>{business.email}</a></dd></div>
               <div><dt>Monday to Friday</dt><dd>{t12(b.hours.weekday[0])} to {t12(b.hours.weekday[1])}</dd></div>
               <div><dt>Saturday</dt><dd>{t12(b.hours.sat[0])} to {t12(b.hours.sat[1])}</dd></div>

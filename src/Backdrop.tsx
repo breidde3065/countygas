@@ -9,13 +9,13 @@ type Shape = [Kind, number, number, number, Colour, number, Move, number, number
 
 const layouts: Record<string, Shape[]> = {
   hero: [
-    ['squiggle', 2, 12, 120, 'paper', 0.12, 'sway', 7, 0],
-    ['triangle', 47, 6, 54, 'yellow', -0.1, 'bob', 6, 2],
-    ['ring', 90, 10, 64, 'ink', 0.08, 'pulse', 22, 0],
-    ['dots', 2, 66, 90, 'green', -0.08, 'spin', 13, 1],
-    ['plus', 48, 84, 36, 'blue', 0.14, 'spin', 16, 3],
-    ['half', 88, 70, 76, 'green', -0.12, 'bob', 8, 4],
-    ['zigzag', 56, 32, 90, 'paper', 0.1, 'sway', 9, 1],
+    ['squiggle', 2, 12, 120, 'pink', 0.12, 'sway', 7, 0],
+    ['triangle', 46, 44, 54, 'blue', -0.1, 'bob', 6, 2],
+    ['ring', 55, 90, 64, 'ink', 0.08, 'pulse', 22, 0],
+    ['dots', 1, 40, 84, 'pink', -0.08, 'spin', 13, 1],
+    ['plus', 48, 84, 36, 'ink', 0.14, 'spin', 16, 3],
+    ['half', 88, 70, 76, 'blue', -0.12, 'bob', 8, 4],
+    ['zigzag', 56, 32, 90, 'blue', 0.1, 'sway', 9, 1],
   ],
   intro: [
     ['squiggle', 4, 82, 110, 'pink', 0.1, 'sway', 8, 0],
@@ -47,11 +47,11 @@ const layouts: Record<string, Shape[]> = {
     ['dots', 2, 86, 90, 'yellow', -0.06, 'pulse', 5, 0],
   ],
   contact: [
-    ['plus', 8, 12, 40, 'yellow', 0.12, 'spin', 16, 0],
+    ['plus', 6, 40, 40, 'yellow', 0.12, 'spin', 16, 0],
     ['triangle', 88, 76, 64, 'blue', -0.1, 'bob', 7, 1],
-    ['squiggle', 60, 10, 120, 'ink', 0.1, 'sway', 8, 2],
+    ['squiggle', 58, 26, 120, 'ink', 0.1, 'sway', 8, 2],
     ['ring', 4, 70, 70, 'paper', 0.08, 'spin', 24, 0],
-    ['half', 80, 8, 70, 'green', -0.12, 'bob', 8, 3],
+    ['half', 84, 28, 70, 'green', -0.12, 'bob', 8, 3],
     ['dots', 46, 88, 90, 'ink', -0.06, 'pulse', 5, 1],
   ],
 };

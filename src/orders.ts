@@ -1,6 +1,6 @@
 export type Status = 'new' | 'confirmed' | 'dispatched' | 'completed' | 'cancelled';
 export type Mode = 'delivery' | 'pickup';
-export type OrderItem = { size: string; kind: 'refill' | 'fresh'; qty: number; brand: string; unitPrice: number };
+export type OrderItem = { name?: string; size: string; kind: 'refill' | 'fresh' | 'accessory'; qty: number; brand: string; unitPrice: number };
 export type Order = {
   ref: string; createdAt: string; status: Status; name: string; phone: string; branchId: string; branchName: string;
   mode: Mode; location: string; payment: string; note: string; items: OrderItem[]; deliveryFee: number; total: number;
@@ -14,7 +14,7 @@ export const STATUSES: Status[] = ['new', 'confirmed', 'dispatched', 'completed'
 export const statusLabel = (s: Status, mode: Mode) =>
   ({ new: 'New', confirmed: 'Confirmed', dispatched: mode === 'delivery' ? 'On the way' : 'Ready for pickup', completed: 'Completed', cancelled: 'Cancelled' })[s];
 
-export const itemText = (i: OrderItem) => `${i.qty} x ${i.size} kg ${i.kind === 'refill' ? 'refill' : 'new cylinder'}${i.brand ? ` (${i.brand})` : ''}`;
+export const itemText = (i: OrderItem) => i.kind === 'accessory' ? `${i.qty} x ${i.name ?? 'Accessory'}` : `${i.qty} x ${i.size} kg ${i.kind === 'refill' ? 'refill' : 'new cylinder'}${i.brand ? ` (${i.brand})` : ''}`;
 
 export const when = (iso: string) =>
   new Date(iso).toLocaleString('en-KE', { timeZone: 'Africa/Nairobi', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });

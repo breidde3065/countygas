@@ -1,0 +1,94 @@
+/*
+  COUNTY GAS — SAGE BACKGROUND FIX
+  Load this file AFTER index.css and polish.css.
+  This targets the actual fixed background layer (.scroll-bg), which was
+  hard-coded to pink in polish.css and made the page sections transparent.
+*/
+
+:root {
+  --sage: #A8B99F;
+  --sage-light: #DCE5D5;
+  --forest: #183B2B;
+  --forest-mid: #315E46;
+  --cream: #F4EBDD;
+  --champagne: #C5A36A;
+
+  /* Keep the existing accent variable available to other components. */
+  --pink: #D98A82;
+  --ink: var(--forest);
+  --paper: var(--cream);
+}
+
+/* THIS is the layer that was keeping the whole page pink. */
+.scroll-bg {
+  background: var(--sage) !important;
+  background-color: var(--sage) !important;
+}
+
+/* The hero is transparent when .scroll-bg exists, so its colour comes
+   from the fixed layer above. Keep it transparent and remove gradients. */
+body:has(.scroll-bg) main > section {
+  background: transparent !important;
+  background-image: none !important;
+}
+
+/* Fallback for layouts where the fixed scroll layer is not mounted. */
+body,
+main,
+.hero {
+  background-color: var(--sage);
+}
+
+/* Keep the floating navigation warm and readable. */
+.site-header {
+  background: rgba(244, 235, 221, 0.94);
+  border-color: rgba(24, 59, 43, 0.16);
+}
+
+/* Forest-green primary actions and typography accents. */
+.button-dark,
+.nav-cta {
+  background: var(--forest);
+  border-color: var(--forest);
+  color: var(--cream);
+}
+
+.hero h1,
+.hero .eyebrow,
+.hero-description,
+.hero-footnote {
+  color: var(--forest);
+}
+
+.hero h1 span {
+  color: var(--cream);
+}
+
+.hero h1 em {
+  color: var(--champagne);
+}
+
+/* Keep the hero illustration distinct against the sage field. */
+.hero-sun {
+  background: var(--cream);
+}
+
+.hero-orbit {
+  border-color: var(--forest);
+}
+
+.hero-bottom-strip {
+  background: var(--forest);
+  color: var(--cream);
+}
+
+.hero-bottom-strip b,
+.footnote-star {
+  color: var(--champagne);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-copy > * {
+    animation: none !important;
+  }
+}

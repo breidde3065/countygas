@@ -4,9 +4,9 @@ import { useSettings } from '../settings';
 import { categoryLabel, useCatalog } from '../api';
 import type { Category } from '../api';
 import { kes, usePageTitle } from '../lib';
-import { Cylinder, PageHead } from '../ui';
+import { CylinderPhoto, PageHead } from '../ui';
 
-const colours = ['pink', 'yellow', 'blue'];
+const colours = ['pink', 'yellow', 'blue']; // card tints; the cylinder itself is a photo, with a drawn fallback
 
 export default function Products() {
   usePageTitle('Products and prices');
@@ -28,7 +28,7 @@ export default function Products() {
 
   return (
     <>
-      <PageHead eyebrow="PRODUCTS AND PRICES" title={<>WE'RE FIRED UP, <em>LITERALLY.</em>CHOOSE YOUR <em>GEAR.</em></>} lead="Search for a size, brand or accessory. Prices are per item." />
+      <PageHead eyebrow="PRODUCTS AND PRICES" title={<>We’re fired up, literally. Choose your <em>gear.</em></>} lead="Search for a size, brand or accessory. Prices are per item." />
 
       <section className="page-body">
         <form className="search" role="search" onSubmit={(e) => e.preventDefault()}>
@@ -60,8 +60,10 @@ export default function Products() {
                   <div className="product-card-top">
                     <span className="product-tag">{p.inStock ? categoryLabel[p.category].toUpperCase() : 'OUT OF STOCK'}</span>
                   </div>
-                  <div className={`product-illustration${p.images[0] ? ' has-photo' : ''}`}>
-                    {p.images[0] ? <img src={p.images[0]} alt={p.name} loading="lazy" /> : <Cylinder colour={colours[i % 3]} small />}
+                  <div className="product-illustration has-photo">
+                    {p.images[0] || p.category === 'cylinder'
+                      ? <CylinderPhoto src={p.images[0] || '/cylinders/cylinder.png'} alt={p.name} colour="forest" small />
+                      : <span className="product-placeholder" aria-hidden="true">✦</span>}
                   </div>
                   <div className="product-info">
                     <p className="product-size">{[p.brand, p.size && `${p.size} KG`].filter(Boolean).join(' · ').toUpperCase() || categoryLabel[p.category].toUpperCase()}</p>

@@ -1,4 +1,5 @@
-import { Children, cloneElement, isValidElement } from 'react';
+import { Children, cloneElement, isValidElement, useState } from 'react';
+import { CylinderArt, CylinderIcon, FlameMark, PinIcon } from './art';
 import type { CSSProperties, ReactElement, ReactNode } from 'react';
 import Backdrop from './Backdrop';
 import { useSettings } from './settings';
@@ -76,6 +77,54 @@ export function Field({ id, label, error, hint, children }: { id: string; label:
       {children}
       {hint && !error && <p className="field-hint" id={`${id}-note`}>{hint}</p>}
       {error && <p className="field-error" id={`${id}-note`} role="alert">{error}</p>}
+    </div>
+  );
+}
+
+/** A cylinder photo with the illustrated cylinder as a fallback, so a missing or broken image never leaves a hole. */
+export function CylinderPhoto({ src, alt, priority = false }: { src?: string; alt: string; colour?: string; small?: boolean; priority?: boolean }) {
+  const [failed, setFailed] = useState(false);
+  if (!src || failed) return <CylinderArt className="cyl-art" />;
+  return <img src={src} alt={alt} loading={priority ? 'eager' : 'lazy'} decoding="async" onError={() => setFailed(true)} />;
+}
+
+type Sep = 'flame' | 'cylinder' | 'pin' | 'dash';
+function Separator({ kind }: { kind: Sep }) {
+  if (kind === 'flame') return <FlameMark className="mq-sep" />;
+  if (kind === 'cylinder') return <CylinderIcon className="mq-sep" />;
+  if (kind === 'pin') return <PinIcon className="mq-sep" />;
+  return <i className="mq-sep mq-dash" />;
+}
+
+/** The scrolling track shared by every marquee: two identical groups so the loop never shows a seam. */
+function Track({ items, sep }: { items: ReactNode[]; sep: Sep }) {
+  const loop = [...items, ...items];
+  return (
+    <div className="mq-track">
+      {[0, 1].map((n) => (
+        <div className="mq-group" key={n}>
+          {loop.map((t, i) => (<span className="mq-item" key={i}>{t}<Separator kind={sep} /></span>))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** "stencil" = huge stencilled words (like the markings on a cylinder), "ticker" = a slim italic strip. */
+export function Marquee({ items, variant = 'ticker', reverse = false, sep = 'dash' }: { items: ReactNode[]; variant?: 'stencil' | 'ticker'; reverse?: boolean; sep?: Sep }) {
+  return (
+    <div className={`mq mq-${variant}${reverse ? ' mq-reverse' : ''}`} aria-hidden="true">
+      <Track items={items} sep={sep} />
+    </div>
+  );
+}
+
+/** Two bands crossing each other like tape: the words on top, the live prices underneath. */
+export function Tape({ words, prices }: { words: ReactNode[]; prices: ReactNode[] }) {
+  return (
+    <div className="tape" aria-hidden="true">
+      <div className="tape-band tape-a mq-reverse"><Track items={words} sep="flame" /></div>
+      <div className="tape-band tape-b"><Track items={prices} sep="cylinder" /></div>
     </div>
   );
 }

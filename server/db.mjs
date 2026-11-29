@@ -133,3 +133,34 @@ export async function updateOrder(order) {
 
   return order;
 }
+
+/* ---------- reviews (the table creates itself the first time it is used) ---------- */
+let reviewsReady;
+const ensureReviews = () => (reviewsReady ??= query(
+  `CREATE TABLE IF NOT EXISTS reviews (id TEXT PRIMARY KEY, status TEXT NOT NULL DEFAULT 'pending', data JSONB NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`
+));
+
+export async function insertReview(review) {
+  await ensureReviews();
+  await query('INSERT INTO reviews (id, status, data) VALUES ($1, $2, $3)', [review.id, review.status, review]);
+}
+
+export async function getReviews(status) {
+  await ensureReviews();
+  const result = status
+    ? await query('SELECT id, status, data, created_at FROM reviews WHERE status = $1 ORDER BY created_at DESC LIMIT 100', [status])
+    : await query('SELECT id, status, data, created_at FROM reviews ORDER BY created_at DESC LIMIT 300');
+  return result.rows.map((r) => ({ ...r.data, id: r.id, status: r.status, createdAt: r.created_at }));
+}
+
+export async function setReviewStatus(id, status) {
+  await ensureReviews();
+  const result = await query('UPDATE reviews SET status = $2 WHERE id = $1', [id, status]);
+  return result.rowCount > 0;
+}
+
+export async function deleteReview(id) {
+  await ensureReviews();
+  const result = await query('DELETE FROM reviews WHERE id = $1', [id]);
+  return result.rowCount > 0;
+}

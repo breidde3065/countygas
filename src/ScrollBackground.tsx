@@ -1,15 +1,15 @@
 import { useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 
-const TOKENS = { pink: '#ff668c', paper: '#fff9ec', yellow: '#ffd84d', blue: '#647cff' };
+const TOKENS = { hero: '#F6D06E', paper: '#F7EFDC', products: '#F7EFDC', branches: '#0E3A29' };
 
 /** Hex colour a section wants behind it. Set data-scroll-color="#rrggbb" on a section to choose it. */
 const colourOf = (el: HTMLElement) => {
   if (el.dataset.scrollColor) return el.dataset.scrollColor;
   const c = el.classList;
-  if (c.contains('hero') || c.contains('page-head')) return TOKENS.pink;
-  if (c.contains('branches')) return TOKENS.blue;
-  if (c.contains('products')) return TOKENS.yellow;
+  if (c.contains('hero') || c.contains('page-head')) return TOKENS.hero;
+  if (c.contains('branches')) return TOKENS.branches;
+  if (c.contains('products')) return TOKENS.products;
   return TOKENS.paper;
 };
 

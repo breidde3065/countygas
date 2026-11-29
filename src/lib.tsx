@@ -3,6 +3,12 @@ import type { ReactNode } from 'react';
 import type { Branch } from './data';
 import { useSettings } from './settings';
 
+/** +254722123456 -> 0722 123 456. Anything unexpected is returned unchanged. */
+export const prettyPhone = (raw: string) => {
+  const d = raw.replace(/\D/g, '');
+  const local = d.startsWith('254') && d.length === 12 ? '0' + d.slice(3) : d;
+  return local.length === 10 ? `${local.slice(0, 4)} ${local.slice(4, 7)} ${local.slice(7)}` : raw;
+};
 export const kes = (n: number) => `KES ${n.toLocaleString('en-KE')}`;
 
 export const t12 = (s: string) => {

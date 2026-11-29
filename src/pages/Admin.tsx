@@ -6,6 +6,7 @@ import { kes, usePageTitle } from '../lib';
 import { Field, PageHead } from '../ui';
 import { BranchesTab, BusinessTab, PricesTab } from '../admin/SettingsTabs';
 import {OrdersTab} from '../admin/OrdersTab';
+import { ReviewsTab } from '../admin/ReviewsTab';
 
 
 type Draft = { name: string; category: Category; brand: string; size: string; price: string; refillPrice: string; description: string; inStock: boolean };
@@ -28,7 +29,7 @@ export default function Admin() {
 
   return (
     <>
-      <PageHead eyebrow="ADMIN" title={<>ADMIN <em>DESK.</em></>} lead="Add, edit and remove the products customers see on the site." />
+      <PageHead eyebrow="ADMIN" title={<>Admin <em>desk.</em></>} lead="Add, edit and remove the products customers see on the site." />
       <section className="page-body">
         {mode === 'checking' && <p className="panel-note">Checking your session…</p>}
         {mode === 'out' && <Login onDone={() => setMode('in')} />}
@@ -126,8 +127,8 @@ function ProductsTab({ onLogout }: { onLogout: () => void }) {
   );
 }
 
-type Tab='orders'|'products'|'branches'|'business'|'prices';
-const TABS: [Tab, string][] = [['orders', 'Orders'], ['products', 'Products'], ['branches', 'Branches'], ['business', 'Business'], ['prices', 'Prices']];
+type Tab='orders'|'products'|'reviews'|'branches'|'business'|'prices';
+const TABS: [Tab, string][] = [['orders', 'Orders'], ['products', 'Products'], ['reviews', 'Reviews'], ['branches', 'Branches'], ['business', 'Business'], ['prices', 'Prices']];
 
 function Dashboard({ onLogout }: { onLogout: () => void }) {
   const [tab, setTab] = useState<Tab>('products');
@@ -144,6 +145,7 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
       </div>
       {tab === 'orders' && <OrdersTab onLogout={onLogout} />}
       {tab === 'products' && <ProductsTab onLogout={onLogout} />}
+      {tab === 'reviews' && <ReviewsTab onLogout={onLogout} />}
       {tab === 'branches' && <BranchesTab onLogout={onLogout} />}
       {tab === 'business' && <BusinessTab onLogout={onLogout} />}
       {tab === 'prices' && <PricesTab onLogout={onLogout} />}

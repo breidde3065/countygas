@@ -15,7 +15,7 @@ export default function About() {
   const years = new Date().getFullYear() - business.founded;
   return (
     <>
-      <PageHead eyebrow="ABOUT US" title={<>ENERGY <em>IS</em> OUR <em>LOVE </em>LANG<em>UAGE</em></>} lead="County Gas supplies LPG for homes, eateries and institutions through six branches." />
+      <PageHead eyebrow="ABOUT US" title={<>Energy is our <em>love language.</em></>} lead="County Gas supplies LPG for homes, eateries and institutions through six branches." />
 
       <section className="page-body">
         <div className="stats">

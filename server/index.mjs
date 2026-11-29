@@ -18,6 +18,10 @@ import {
   getOrder,
   insertOrder,
   updateOrder,
+  insertReview,
+  getReviews,
+  setReviewStatus,
+  deleteReview,
 } from './db.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -238,14 +242,14 @@ async function parseOrder(b) {
   const mode = b.mode === 'pickup' ? 'pickup' : 'delivery';
   const location = trimTo(b.location, 200);
   if (mode === 'delivery' && !location) return { error: 'Add a delivery location.' };
-  const items = (Array.isArray(b.items) ? b.items : []).slice(0, 10).map((i) => ({
-    size: trimTo(i?.size, 8), kind: i?.kind === 'fresh' ? 'fresh' : 'refill', qty: intIn(i?.qty, 1, 50), brand: trimTo(i?.brand, 30), unitPrice: intIn(i?.unitPrice, 0, 1_000_000),
+  const items = (Array.isArray(b.items) ? b.items : []).slice(0, 20).map((i) => ({
+    size: trimTo(i?.size, 8), kind: ['fresh', 'accessory'].includes(i?.kind) ? i.kind : 'refill', name: trimTo(i?.name, 60), qty: intIn(i?.qty, 1, 50), brand: trimTo(i?.brand, 30), unitPrice: intIn(i?.unitPrice, 0, 1_000_000),
   }));
-  if (!items.length || items.some((i) => !i.size || i.qty === null || i.unitPrice === null)) return { error: 'Check the items in your order.' };
+  if (!items.length || items.some((i) => (i.kind === 'accessory' ? !i.name : !i.size) || i.qty === null || i.unitPrice === null)) return { error: 'Check the items in your order.' };
   const branchId = trimTo(b.branchId, 40);
   const saved = await getSettings();
   const known = saved?.branches?.find((x) => x.id === branchId);
-  if (saved && !known) return { error: 'Choose a branch.' };
+  if (branchId && saved && !known) return { error: 'Unknown branch.' };
   const deliveryFee = mode === 'delivery' ? (intIn(b.deliveryFee, 0, 100000) ?? 0) : 0;
   return {
     order: {
@@ -643,6 +647,44 @@ app.use((err, _req, res, _next) => {
 });
 
 //app.listen(PORT, () => console.log(`County Gas API on http://localhost:${PORT}`));
+
+/* ---------- customer reviews: submitted by customers, published only after the business approves them ---------- */
+const publicReview = (r) => ({ id: r.id, name: r.name, area: r.area, rating: r.rating, text: r.text, createdAt: r.createdAt });
+
+app.get('/api/reviews', async (_req, res) => {
+  try { res.json((await getReviews('approved')).map(publicReview)); }
+  catch { res.json([]); }
+});
+
+app.post('/api/reviews', async (req, res) => {
+  const b = req.body ?? {};
+  if (b.website) return res.status(201).json({ ok: true }); // hidden field: only bots fill it, so pretend it worked
+  if (limited(`review:${req.ip}`, 3, 60 * 60 * 1000)) return res.status(429).json({ error: 'You have sent a few reviews already. Please try again later.' });
+  const name = trimTo(b.name, 60);
+  const area = trimTo(b.area, 60);
+  const text = trimTo(b.text, 600);
+  const rating = intIn(b.rating, 1, 5);
+  if (name.length < 2) return res.status(400).json({ error: 'Enter your name.' });
+  if (rating === null) return res.status(400).json({ error: 'Choose a star rating.' });
+  if (text.length < 10) return res.status(400).json({ error: 'Tell us a little more, at least a sentence.' });
+  if (/https?:\/\/|www\./i.test(text)) return res.status(400).json({ error: 'Please leave links out of your review.' });
+  await insertReview({ id: crypto.randomUUID(), status: 'pending', name, area, rating, text });
+  res.status(201).json({ ok: true });
+});
+
+app.get('/api/admin/reviews', requireAdmin, async (_req, res) => res.json(await getReviews()));
+
+app.patch('/api/admin/reviews/:id', requireAdmin, async (req, res) => {
+  const status = ['approved', 'pending', 'hidden'].includes(req.body?.status) ? req.body.status : null;
+  if (!status) return res.status(400).json({ error: 'Invalid status.' });
+  if (!(await setReviewStatus(req.params.id, status))) return res.status(404).json({ error: 'Review not found.' });
+  res.json({ ok: true });
+});
+
+app.delete('/api/admin/reviews/:id', requireAdmin, async (req, res) => {
+  if (!(await deleteReview(req.params.id))) return res.status(404).json({ error: 'Review not found.' });
+  res.json({ ok: true });
+});
 
 export default app;
 

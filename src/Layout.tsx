@@ -4,13 +4,17 @@ import type { Branch, Business } from './data';
 import { useSettings } from './settings';
 //import { useBranch, waLink } from './lib';
 import ScrollBackground from './ScrollBackground';
+import { FlameMark, PhoneIcon } from './art';
+import { prettyPhone } from './lib';
 
 const links = [
-  { to: '/products', label: 'PRODUCTS' },
-  { to: '/delivery', label: 'DELIVERY' },
-  { to: '/about', label: 'ABOUT' },
-  { to: '/safety', label: 'SAFETY' },
-  { to: '/contact', label: 'CONTACT' },
+  { to: '/products', label: 'Products' },
+  { to: '/delivery', label: 'Delivery' },
+  { to: '/safety', label: 'Safety' },
+  { to: '/about', label: 'About' },
+  { to: '/reviews', label: 'Reviews' },
+  { to: '/blog', label: 'Blog' },
+  { to: '/contact', label: 'Contact' },
 ];
 
 const buildSchema = (business: Business, branches: Branch[]) => ({
@@ -29,10 +33,18 @@ const buildSchema = (business: Business, branches: Branch[]) => ({
 
 export default function Layout() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [stuck, setStuck] = useState(false);
   const { pathname } = useLocation();
   //const { branch } = useBranch();
-  const { business, branches } = useSettings();
+  const { business, branches, brands } = useSettings();
   const schema = buildSchema(business, branches);
+
+  useEffect(() => {
+    const onScroll = () => setStuck(window.scrollY > 24);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   useEffect(() => {
     setMenuOpen(false);
@@ -66,26 +78,32 @@ export default function Layout() {
       <ScrollBackground />
       {business.announcement && (
         <div className="announcement">
-          <span className="announcement-star">✳</span>
+          <FlameMark className="announcement-flame" />
           {business.announcement}
-          <span className="announcement-star">✳</span>
+          <FlameMark className="announcement-flame" />
         </div>
       )}
 
-      <header className="site-header">
+      <header className={`site-header${stuck ? ' is-stuck' : ''}${menuOpen ? ' menu-is-open' : ''}`}>
         <Link className="brand" to="/" aria-label="County Gas home">
-          <span className="brand-mark">C<span>✳</span></span>
-          <span className="brand-name">COUNTY<span>GAS.</span></span>
+          <FlameMark className="brand-flame" />
+          <span className="brand-name">County<em>Gas</em></span>
         </Link>
-        <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle navigation" aria-expanded={menuOpen}>
-          {menuOpen ? 'CLOSE ×' : 'MENU +'}
-        </button>
         <nav className={menuOpen ? 'nav-links nav-open' : 'nav-links'} aria-label="Main">
           {links.map((l) => (
             <NavLink key={l.to} to={l.to}>{l.label}</NavLink>
           ))}
-          <Link className="nav-cta" to="/order">ORDER NOW <span>↗</span></Link>
+          <Link className="nav-cta" to="/order">Order gas <span>↗</span></Link>
         </nav>
+        <div className="header-actions">
+          <a className="call-pill" href={`tel:${business.phone}`} aria-label={`Call County Gas on ${prettyPhone(business.phone)}`}>
+            <span className="call-icon"><PhoneIcon /></span>
+            <span className="call-text"><small>Call us</small><strong>{prettyPhone(business.phone)}</strong></span>
+          </a>
+          <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle navigation" aria-expanded={menuOpen}>
+            <span /><span /><span />
+          </button>
+        </div>
       </header>
 
       <main>
@@ -93,11 +111,12 @@ export default function Layout() {
       </main>
 
       <footer className="site-footer">
+        <p className="footer-sign">Good energy,<br /><em>close by.</em></p>
         <div className="footer-grid">
           <div>
             <p className="footer-title">{business.name.toUpperCase()}</p>
             <p>{business.pitch}</p>
-            <p><a href={`tel:${business.phone}`}>{business.phone}</a><br /><a href={`mailto:${business.email}`}>{business.email}</a></p>
+            <p><a href={`tel:${business.phone}`}>{prettyPhone(business.phone)}</a><br /><a href={`mailto:${business.email}`}>{business.email}</a></p>
           </div>
           <div>
             <p className="footer-title">PAGES</p>
@@ -109,6 +128,9 @@ export default function Layout() {
             {business.socials.map((s) => (<a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer">{s.label}</a>))}
           </div>
         </div>
+        <p className="footer-disclaimer">
+          <strong>Disclaimer.</strong> County Gas is strictly a distributor of liquefied petroleum gas (LPG) and related accessories. We do not manufacture, refine or fill LPG, and we do not own the brands we distribute. Cylinders, gas and accessories are supplied by licensed marketers and manufacturers. {brands.length > 0 ? `Brand names and trademarks, including ${brands.join(', ')}, ` : 'Brand names and trademarks '}belong to their respective owners, and their use on this website does not imply affiliation, sponsorship or endorsement. Product warranties, quality and manufacturing responsibility remain with the respective manufacturer or brand owner. Availability, brands and prices vary by branch and are confirmed when your order is accepted. Customers are responsible for the safe installation, storage and use of cylinders and appliances in line with the manufacturer’s instructions and applicable regulations. Content on this website, including articles, is general guidance only and is not professional advice.
+        </p>
         <small>© {new Date().getFullYear()} {business.name.toUpperCase()}. ALL RIGHTS RESERVED.</small>
       </footer>
         {pathname !== '/order' && !pathname.startsWith('/admin') &&

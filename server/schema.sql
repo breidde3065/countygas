@@ -28,3 +28,10 @@ CREATE INDEX IF NOT EXISTS orders_status_idx
 
 CREATE INDEX IF NOT EXISTS products_updated_at_idx
   ON products (updated_at DESC);
+
+CREATE TABLE IF NOT EXISTS reviews (
+  id TEXT PRIMARY KEY,
+  status TEXT NOT NULL DEFAULT 'pending',
+  data JSONB NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);

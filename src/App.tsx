@@ -4,6 +4,7 @@ import './polish.css';
 import './pages.css';
 import './modern.css';
 import './orders.css';
+import './theme.css';
 import Layout from './Layout';
 import { BranchProvider, usePageTitle } from './lib';
 import { SettingsProvider } from './settings';
@@ -17,13 +18,16 @@ import Contact from './pages/Contact';
 import Order from './pages/Order';
 import Admin from './pages/Admin';
 import Track from './pages/Track';
+import Reviews from './pages/Reviews';
+import Blog from './pages/Blog';
+import BlogPost from './pages/BlogPost';
 
 
 function NotFound() {
   usePageTitle('Page not found');
   return (
     <>
-      <PageHead eyebrow="404" title={<>PAGE NOT <em>FOUND.</em></>} lead="That link does not lead anywhere. Head back home or place an order." />
+      <PageHead eyebrow="404" title={<>Page not <em>found.</em></>} lead="That link does not lead anywhere. Head back home or place an order." />
       <section className="page-body">
         <Link className="button button-dark" to="/">BACK HOME <span>↗</span></Link>
       </section>
@@ -45,6 +49,9 @@ export default function App() {
             <Route path="safety" element={<Safety />} />
             <Route path="contact" element={<Contact />} />
             <Route path="order" element={<Order />} />
+            <Route path="reviews" element={<Reviews />} />
+            <Route path="blog" element={<Blog />} />
+            <Route path="blog/:slug" element={<BlogPost />} />
             <Route path="track" element={<Track />} />
             <Route path="admin" element={<Admin />} />
             <Route path="*" element={<NotFound />} />

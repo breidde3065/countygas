@@ -11,7 +11,7 @@ export default function Delivery() {
 
   return (
     <>
-      <PageHead eyebrow="DELIVERY AND SERVICE AREA" title={<>WE BRING<em> THE HEAT.</em> YOU BRING <em>THE RECIPE.</em></>} lead="Choose your nearest branch to see its delivery fee, timing and hours." />
+      <PageHead eyebrow="DELIVERY AND SERVICE AREA" title={<>We bring the heat. <em>You bring the recipe.</em></>} lead="Choose your nearest branch to see its delivery fee, timing and hours." />
 
       <section className="page-body">
         <BranchPicker value={b.id} onChange={setBranch} />

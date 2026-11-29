@@ -27,11 +27,11 @@ a.service-item { color: inherit; }
 .panel-note { font-size: 14px; line-height: 1.7; margin: 18px 0 0; }
 .panel-action { margin-top: 24px; }
 .kv { margin: 18px 0 0; }
-.kv > div { display: flex; justify-content: space-between; gap: 24px; padding: 14px 0; border-bottom: 1px solid #17171730; font-size: 15px; line-height: 1.5; }
+.kv > div { display: flex; justify-content: space-between; gap: 24px; padding: 14px 0; border-bottom: 1px solid #0E3A2930; font-size: 15px; line-height: 1.5; }
 .kv dt { font-size: 12px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
 .kv dd { margin: 0; text-align: right; }
 .inline-link { font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
-.inline-link:hover { color: #ed4c75; }
+.inline-link:hover { color: #1F6F4E; }
 .price-figure { font-size: 30px; }
 .product-grid-4 { grid-template-columns: repeat(4, 1fr); }
 .map-frame { width: 100%; height: 100%; min-height: 360px; border: 2px solid var(--ink); background: var(--paper); }
@@ -60,7 +60,7 @@ a.service-item { color: inherit; }
 .field label { font-size: 12px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
 .field input, .field select, .field textarea {
   width: 100%; min-height: 50px; padding: 0 14px; border: 2px solid var(--ink); border-radius: 3px;
-  background: #fff; color: var(--ink); font: 500 16px 'DM Sans', sans-serif; /* 16px stops iOS zooming on focus */
+  background: #fff; color: var(--ink); font: 500 16px var(--body); /* 16px stops iOS zooming on focus */
 }
 .field textarea { padding: 12px 14px; min-height: 96px; resize: vertical; }
 .field :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }

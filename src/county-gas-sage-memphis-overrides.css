@@ -1,0 +1,345 @@
+/*
+  COUNTY GAS — SAGE / MEMPHIS HERO OVERRIDES
+  Import this AFTER index.css and polish.css.
+  This is intentionally a visual-only layer: it does not change React logic,
+  routes, page content, or the existing order flow.
+*/
+
+:root {
+  --ink: #183b2b;
+  --paper: #f4ebdd;
+  --pink: #d98272;
+  --yellow: #c5a36a;
+  --blue: #627d78;
+  --green: #dce5d5;
+  --sage: #a8b99f;
+  --deep-canopy: #183b2b;
+  --soft-sage: #78977a;
+  --champagne: #c5a36a;
+  --display: 'Gloucester MT Extra Condensed', 'Arial Narrow', Impact, serif;
+}
+
+body {
+  color: var(--deep-canopy);
+  background: var(--paper);
+}
+
+::selection {
+  background: var(--deep-canopy);
+  color: var(--paper);
+}
+
+/* Keep the existing header and navigation, but bring them into the new palette. */
+.announcement {
+  background: var(--deep-canopy);
+  color: var(--paper);
+}
+
+.announcement-star {
+  color: var(--champagne);
+}
+
+.site-header {
+  background: var(--paper);
+  border-bottom-color: rgba(24, 59, 43, .16);
+}
+
+.brand-mark {
+  background: var(--champagne);
+  color: var(--deep-canopy);
+}
+
+.brand-name span,
+.nav-links a:not(.nav-cta):hover,
+.text-link:hover {
+  color: var(--soft-sage);
+}
+
+.nav-cta {
+  border-color: var(--deep-canopy);
+}
+
+/* Hero: one uninterrupted sage field, with a restrained Memphis composition. */
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 650px;
+  background: var(--sage);
+  color: var(--deep-canopy);
+  grid-template-columns: 1.05fr .95fr;
+  padding: 76px 8.5% 82px;
+}
+
+.hero-copy {
+  max-width: 650px;
+}
+
+.hero .eyebrow {
+  color: var(--deep-canopy);
+  letter-spacing: 2.2px;
+}
+
+.hero .eyebrow span {
+  background: var(--champagne);
+}
+
+.hero h1 {
+  color: var(--deep-canopy);
+  font-size: clamp(66px, 8vw, 112px);
+  line-height: .84;
+  letter-spacing: -3px;
+  text-wrap: balance;
+}
+
+.hero h1 span {
+  color: var(--paper);
+}
+
+.hero h1 em {
+  color: var(--deep-canopy);
+  font-style: normal;
+}
+
+.hero-description {
+  max-width: 420px;
+  color: rgba(24, 59, 43, .88);
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+.hero .button-dark {
+  color: var(--paper);
+  background: var(--deep-canopy);
+  border: 1.5px solid var(--deep-canopy);
+}
+
+.hero .button-light {
+  color: var(--deep-canopy);
+  background: var(--paper);
+  border: 1.5px solid var(--deep-canopy);
+}
+
+.hero .button:hover {
+  box-shadow: 5px 5px 0 var(--champagne);
+}
+
+.hero-footnote {
+  color: var(--deep-canopy);
+}
+
+/* The cylinder is deliberately plain in the hero only.
+   Product-card cylinders elsewhere retain their existing branding. */
+.hero-cylinder-wrap {
+  z-index: 3;
+  transform: rotate(5deg) scale(.88);
+}
+
+.hero-cylinder-wrap .cylinder-body {
+  background: var(--paper) !important;
+  border-color: var(--deep-canopy);
+  box-shadow: inset -15px 0 rgba(24, 59, 43, .08);
+}
+
+.hero-cylinder-wrap .cylinder-valve {
+  border-color: var(--deep-canopy);
+}
+
+.hero-cylinder-wrap .cylinder-neck,
+.hero-cylinder-wrap .cylinder-base {
+  background: var(--deep-canopy);
+}
+
+.hero-cylinder-wrap .cylinder-brand,
+.hero-cylinder-wrap .cylinder-gas,
+.hero-cylinder-wrap .cylinder-star {
+  display: none;
+}
+
+/* Replace the crowded orbit/sticker treatment with a few deliberate shapes. */
+.hero-sun,
+.hero-orbit,
+.hero-label,
+.hero-sticker,
+.hero-spark,
+.hero-art-caption,
+.hero-doodle {
+  display: none !important;
+}
+
+.hero-art {
+  min-height: 455px;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+}
+
+.hero-art::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: min(31vw, 370px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--paper);
+  top: 50%;
+  left: 50%;
+  transform: translate(-48%, -50%);
+}
+
+.hero-art::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 88px;
+  height: 88px;
+  right: 8%;
+  top: 10%;
+  background: var(--champagne);
+  transform: rotate(18deg);
+  border: 2px solid var(--deep-canopy);
+  box-shadow: 12px 12px 0 rgba(24, 59, 43, .12);
+}
+
+.hero-bottom-strip {
+  min-height: 42px;
+  background: var(--deep-canopy);
+  color: var(--paper);
+  letter-spacing: 1.6px;
+}
+
+.hero-bottom-strip b {
+  color: var(--champagne);
+}
+
+/* Shared components pick up the new palette without changing their behaviour. */
+.button {
+  border-radius: 999px;
+}
+
+.button:hover {
+  box-shadow: 5px 5px 0 var(--champagne);
+}
+
+.product-card,
+.panel,
+.map-frame {
+  border-color: rgba(24, 59, 43, .28);
+}
+
+.product-pink { background: #d98272; }
+.product-yellow { background: var(--paper); }
+.product-blue { background: #b8c8bd; }
+
+.services h2 span,
+.intro h2 span,
+.branches h2 span {
+  color: var(--soft-sage);
+}
+
+.service-icon {
+  background: var(--champagne);
+}
+
+.service-item:nth-child(2) .service-icon {
+  background: #d98272;
+}
+
+.service-item:nth-child(3) .service-icon {
+  background: #b8c8bd;
+}
+
+.branches {
+  background: var(--soft-sage);
+}
+
+.branches-art {
+  background: var(--paper);
+  border-color: var(--deep-canopy);
+}
+
+.branch-circle {
+  background: var(--champagne);
+  border-color: var(--deep-canopy);
+}
+
+.contact {
+  background: var(--deep-canopy);
+  color: var(--paper);
+}
+
+.contact h2 em {
+  color: var(--champagne);
+}
+
+.contact-star {
+  color: var(--soft-sage);
+}
+
+.footer {
+  background: #102b20;
+}
+
+/* Tablet and mobile: keep the cylinder visible without crowding the copy. */
+@media (max-width: 850px) {
+  .hero {
+    padding-left: 7%;
+    padding-right: 7%;
+  }
+
+  .hero h1 {
+    font-size: clamp(58px, 8vw, 82px);
+  }
+}
+
+@media (max-width: 620px) {
+  .hero {
+    min-height: auto;
+    padding: 58px 7% 72px;
+    background: var(--sage);
+  }
+
+  .hero h1 {
+    font-size: clamp(60px, 15vw, 88px);
+    letter-spacing: -2.5px;
+  }
+
+  .hero-description {
+    font-size: 14px;
+    max-width: 340px;
+  }
+
+  .hero-art {
+    min-height: 330px;
+    margin-top: 10px;
+  }
+
+  .hero-art::before {
+    width: 255px;
+  }
+
+  .hero-art::after {
+    width: 58px;
+    height: 58px;
+    right: 7%;
+    top: 8%;
+  }
+
+  .hero-cylinder-wrap {
+    transform: rotate(5deg) scale(.78);
+  }
+
+  .hero-bottom-strip {
+    min-height: 38px;
+    font-size: 7px;
+    letter-spacing: .8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button,
+  .product-card {
+    transition: none;
+  }
+}
