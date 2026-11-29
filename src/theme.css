@@ -403,6 +403,7 @@ em .pop-word, h1 em, h2 em, h3 em { font-style: italic; }
 /* marquees: a modern grotesque instead of the stencil */
 .mq-stencil { font: 900 clamp(64px, 10vw, 170px)/1.05 var(--stencil); letter-spacing: -.02em; }
 .mq-stencil .mq-item:nth-child(3n) { font-style: italic; }
+.mq-stencil { font-size: clamp(40px, 6vw, 96px); margin: 56px calc(50% - 50vw) -50px; }
 .tape-band { font: 900 32px/1 var(--stencil); letter-spacing: 0; }
 .post-cover-mins { font-weight: 900; }
 /* the crossed tape now sits between Branches and the Journal */

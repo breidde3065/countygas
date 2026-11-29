@@ -3,8 +3,11 @@ import type { FormEvent, ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { api, buildStatic, useCatalog } from '../api';
 import { useSettings } from '../settings';
-import { kes, usePageTitle } from '../lib';
+import { kes, usePageTitle,waLink } from '../lib';
 import { PageHead } from '../ui';
+
+
+
 
 type Kind = 'refill' | 'fresh';
 type Line = { id: number; size: string; kind: Kind; qty: number; brand: string };
@@ -16,6 +19,7 @@ let nextId = 1;
 const normalisePhone = (v: string) => v.replace(/[\s-]/g, '');
 const validPhone = (v: string) => /^(?:\+?254|0)?[17]\d{8}$/.test(normalisePhone(v));
 const label = (l: Line) => `${l.qty} x ${l.size} kg${l.brand ? ` ${l.brand}` : ''}`;
+
 
 function Field({ id, label: text, error, hint, children }: { id: string; label: string; error?: string; hint?: string; children: ReactNode }) {
   return (
@@ -58,23 +62,10 @@ function Stepper({ id, value, onChange }: { id: string; value: number; onChange:
 
 export default function Order() {
   usePageTitle('Order');
-  const { business, sizes } = useSettings();
+  const { business, sizes, brands } = useSettings();
   const catalog = useCatalog();
   const stockBrandsFor = (size: string) =>
-  Array.from(
-    new Set(
-      catalog
-        .filter(
-          (p) =>
-            !p.id.startsWith('static') &&
-            p.inStock &&
-            p.category === 'cylinder' &&
-            p.size === size &&
-            p.brand?.trim()
-        )
-        .map((p) => p.brand.trim())
-    )
-  ).sort((a, b) => a.localeCompare(b));
+  Array.from(new Set([...brands, ...catalog.filter((p) => !p.id.startsWith('static') && p.inStock && p.category === 'cylinder' && p.size === size && p.brand?.trim()).map((p) => p.brand.trim())])).sort((x, y) => x.localeCompare(y));
   const [params] = useSearchParams();
 
   const priceOf = (l: Line) => {
@@ -108,6 +99,7 @@ export default function Order() {
   const [errors, setErrors] = useState<Errors>({});
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState('');
+  const [waUrl, setWaUrl] = useState('');
   const [receipt, setReceipt] = useState<Receipt | null>(null);
 
   const total = lines.reduce((sum, l) => sum + priceOf(l) * l.qty, 0) + pickedAcc.reduce((t, a) => t + a.p.price * a.qty, 0);
@@ -120,7 +112,7 @@ export default function Order() {
     const next: Errors = {};
     if (!name.trim()) next.name = 'Enter your name so the rider knows who to ask for.';
     if (!validPhone(phone)) next.phone = 'Enter a Kenyan mobile number, for example 0712 345 678.';
-    if (lines.some((l) => stockBrandsFor(l.size).length > 0 && !l.brand)) next.brand = 'Choose a brand for each cylinder so we can show the right price.';
+    if (lines.some((l) => stockBrandsFor(l.size).length > 0 && !l.brand)) next.brand = 'Choose a brand';
     if (mode === 'delivery' && !location.trim()) next.location = 'Add your estate, road and a nearby landmark.';
     setErrors(next);
     const first = Object.keys(next)[0];
@@ -129,14 +121,22 @@ export default function Order() {
       return;
     }
 
-    setSending(true);
-    setSendError('');
+    const wa = window.open('', '_blank');
+    const summary = (ref?: string) => [
+      `New County Gas Order${ref ? `(${ref})` : ''}`,`Name: ${name.trim()}`, `Phone: ${normalisePhone(phone)}`,
+      ...lines.map((l) => `• ${label(l)} - ${kes(priceOf(l) * l.qty)}`),
+      ...pickedAcc.map((a) => `• ${a.qty} x ${a.p.name} - ${kes(a.p.price * a.qty)}`),
+      `Total: ${kes(total)}`, mode === 'delivery' ? `Delivery to: ${location.trim()}` : 'Pickup', `Payment: ${payment}`,
+].join('\n');
+    const sendWhatsApp = (ref?: string) => { const url = waLink(business.whatsapp, summary(ref)); setWaUrl(url); if (wa) wa.location.href = url; };
+    setSending(true); setSendError('');
+    
     try {
       const saved = await api<{ ref: string }>('/api/orders', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          name: name.trim(), phone: normalisePhone(phone), branchId: mode, location: location.trim(), payment,
+          name: name.trim(), phone: normalisePhone(phone),  mode, location: location.trim(), payment,
           items: [
             ...lines.map((l) => ({ size: l.size, kind: 'refill', qty: l.qty, brand: l.brand, unitPrice: priceOf(l) })),
             ...pickedAcc.map((a) => ({ size: '', kind: 'accessory', name: a.p.name, qty: a.qty, brand: '', unitPrice: a.p.price })),
@@ -149,8 +149,9 @@ export default function Order() {
            normalisePhone(phone)
          );
       } catch {
-  
+      sendWhatsApp(saved.ref);
       }
+      
       setReceipt({ ref: saved.ref, mode: mode as Receipt['mode'], lines: [...lines.map((l) => ({ label: label(l), amount: priceOf(l) * l.qty })), ...pickedAcc.map((a) => ({ label: `${a.qty} x ${a.p.name}`, amount: a.p.price * a.qty }))], total, deliveryFee: 0 });
       window.scrollTo(0, 0);
     } catch (err) {
@@ -214,7 +215,7 @@ export default function Order() {
                   <div className="line-fields">
                     <Field id={`brand-${l.id}`} label="Brand" error={i === 0 ? errors.brand : undefined}>
                       <select id={`brand-${l.id}`} value={l.brand} onChange={(e) => update(l.id, { brand: e.target.value })}>
-                        <option value="">{stockBrandsFor(l.size).length ? 'Choose a brand' : `Standard · ${kes(priceOf(l))}`}</option>
+                        <option value="">{stockBrandsFor(l.size).length ? 'Choose a brand' : ` ${kes(priceOf(l))}`}</option>
                         {stockBrandsFor(l.size).map((b) => (
                           <option key={b} value={b}>{b} · {kes(priceOf({ ...l, brand: b }))}</option>
                         ))}
@@ -293,7 +294,7 @@ export default function Order() {
             {sendError && (
               <div role="alert">
                 <p className="field-error">{sendError}</p>
-                <div className="actions"><a className="button button-soft" href={`tel:${business.phone}`}>Call us</a></div>
+                <div className="actions"><a className="button button-soft" href={`tel:${business.phone}`}>Call us</a>{waUrl && <a className="button button-soft" href={waUrl} target="_blank" rel="noopener noreferrer">Open WhatsApp</a>}</div>
               </div>
             )}
             <p className="panel-note">We save your order details so we can process and track it.</p>

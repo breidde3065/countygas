@@ -246,10 +246,12 @@ async function parseOrder(b) {
     size: trimTo(i?.size, 8), kind: ['fresh', 'accessory'].includes(i?.kind) ? i.kind : 'refill', name: trimTo(i?.name, 60), qty: intIn(i?.qty, 1, 50), brand: trimTo(i?.brand, 30), unitPrice: intIn(i?.unitPrice, 0, 1_000_000),
   }));
   if (!items.length || items.some((i) => (i.kind === 'accessory' ? !i.name : !i.size) || i.qty === null || i.unitPrice === null)) return { error: 'Check the items in your order.' };
-  const branchId = trimTo(b.branchId, 40);
-  const saved = await getSettings();
-  const known = saved?.branches?.find((x) => x.id === branchId);
-  if (branchId && saved && !known) return { error: 'Unknown branch.' };
+  //const branchId = trimTo(b.branchId, 40);
+  //const saved = await getSettings();
+  //const known = saved?.branches?.find((x) => x.id === branchId);
+  //if (branchId && saved && !known) return { error: 'Unknown branch.' };
+  const branchId=''; 
+  const known = null;
   const deliveryFee = mode === 'delivery' ? (intIn(b.deliveryFee, 0, 100000) ?? 0) : 0;
   return {
     order: {

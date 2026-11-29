@@ -36,7 +36,7 @@ export default function Layout() {
   const [stuck, setStuck] = useState(false);
   const { pathname } = useLocation();
   //const { branch } = useBranch();
-  const { business, branches, brands } = useSettings();
+  const { business, branches,  } = useSettings();
   const schema = buildSchema(business, branches);
 
   useEffect(() => {
@@ -129,7 +129,7 @@ export default function Layout() {
           </div>
         </div>
         <p className="footer-disclaimer">
-          <strong>Disclaimer.</strong> County Gas is strictly a distributor of liquefied petroleum gas (LPG) and related accessories. We do not manufacture, refine or fill LPG, and we do not own the brands we distribute. Cylinders, gas and accessories are supplied by licensed marketers and manufacturers. {brands.length > 0 ? `Brand names and trademarks, including ${brands.join(', ')}, ` : 'Brand names and trademarks '}belong to their respective owners, and their use on this website does not imply affiliation, sponsorship or endorsement. Product warranties, quality and manufacturing responsibility remain with the respective manufacturer or brand owner. Availability, brands and prices vary by branch and are confirmed when your order is accepted. Customers are responsible for the safe installation, storage and use of cylinders and appliances in line with the manufacturer’s instructions and applicable regulations. Content on this website, including articles, is general guidance only and is not professional advice.
+          <strong>Disclaimer.</strong> County Gas is strictly a distributor of liquefied petroleum gas (LPG) and related accessories. We do not manufacture, refine or fill LPG, and we do not own the brands we distribute. Cylinders, gas and accessories are supplied by licensed marketers and manufacturers. Brand names and trademarks,belong to their respective owners, and their use on this website does not imply affiliation, sponsorship or endorsement. Product warranties, quality and manufacturing responsibility remain with the respective manufacturer or brand owner. Availability, brands and prices vary by branch and are confirmed when your order is accepted. Customers are responsible for the safe installation, storage and use of cylinders and appliances in line with the manufacturer’s instructions and applicable regulations. Content on this website, including articles, is general guidance only and is not professional advice.
         </p>
         <small>© {new Date().getFullYear()} {business.name.toUpperCase()}. ALL RIGHTS RESERVED.</small>
       </footer>

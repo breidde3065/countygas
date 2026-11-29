@@ -2,8 +2,8 @@ import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import Backdrop from '../Backdrop';
 import { useSettings } from '../settings';
-import { kes, prettyPhone, usePageTitle } from '../lib';
-import { Marquee, Pop, Tape } from '../ui';
+import {  prettyPhone, usePageTitle } from '../lib';
+import { Marquee, Pop,  } from '../ui';
 import { BurnerHalo, PhoneIcon } from '../art';
 import { posts } from '../blog';
 import { PostCard } from './Blog';
@@ -37,14 +37,14 @@ function useDepth(ref: React.RefObject<HTMLElement | null>) {
 
 export default function Home() {
   usePageTitle();
-  const { branches, business, sizes } = useSettings();
+  const { branches, business } = useSettings();
   const hero = useRef<HTMLElement>(null);
   useDepth(hero);
 
   const phone = prettyPhone(business.phone);
-  const priceTape = sizes.map((s) => (
-    <span className="tag-price" key={s.kg}><b>{s.kg}</b> KG REFILL <i>{kes(s.refill)}</i></span>
-  ));
+ // const priceTape = sizes.map((s) => (
+  //  <span className="tag-price" key={s.kg}><b>{s.kg}</b> KG REFILL <i>{kes(s.refill)}</i></span>
+  //));
 
   return (
     <>
@@ -84,7 +84,7 @@ export default function Home() {
 
       <section className="services section-pad" data-scroll-color="#F7EFDC">
         <Backdrop variant="services" />
-        <Marquee variant="stencil" sep="cylinder" items={['Exchange', 'Delivery', 'Refill', 'New cylinders', 'Good energy']} />
+
         <div className="services-heading">
           <p className="eyebrow">How can we help?</p>
           <h2>We keep<br />things <em>flowing.</em></h2>
@@ -120,7 +120,7 @@ export default function Home() {
 
       <section className="journal section-pad" data-scroll-color="#F7EFDC">
         <Backdrop variant="intro" />
-        <Tape words={['Empty in', 'Full out', 'Refill', 'Exchange', 'Delivered']} prices={priceTape} />
+        {/*<Tape words={['Empty in', 'Full out', 'Refill', 'Exchange', 'Delivered']} prices={priceTape} />*/}
         <div className="journal-head">
           <div>
             <p className="eyebrow">From the journal</p>
@@ -131,6 +131,7 @@ export default function Home() {
         <div className="journal-grid">
           {posts.slice(0, 3).map((p) => <PostCard key={p.slug} post={p} />)}
         </div>
+         <Marquee variant="stencil" sep="cylinder" items={['Exchange', 'Delivery', 'Refill', 'New cylinders', 'Good energy']} />
       </section>
     </>
   );
