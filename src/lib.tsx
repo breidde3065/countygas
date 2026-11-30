@@ -16,8 +16,9 @@ export const t12 = (s: string) => {
   return `${h % 12 || 12}${m ? ':' + String(m).padStart(2, '0') : ''} ${h < 12 ? 'am' : 'pm'}`;
 };
 
-export const waLink = (number: string, text: string) =>
-  `https://wa.me/${number.replace(/\D/g, '')}?text=${encodeURIComponent(text)}`;
+/** wa.me needs the country code: 0727 131 012 and 727131012 both become 254727131012. */
+const waNumber = (n: string) => { const d = n.replace(/\D/g, ''); return d.startsWith('0') ? `254${d.slice(1)}` : d.length === 9 ? `254${d}` : d; };
+export const waLink = (number: string, text: string) => `https://wa.me/${waNumber(number)}?text=${encodeURIComponent(text)}`;
 
 /** Open/closed in Nairobi time, whatever the visitor's device clock says. */
 export function status(b: Branch, now = new Date()) {

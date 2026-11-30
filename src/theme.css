@@ -422,8 +422,18 @@ em .pop-word, h1 em, h2 em, h3 em { font-style: italic; }
 
 /* outlined text shows overlap glitches in this font, so those words are solid */
 .mq-stencil .mq-item:nth-child(3n + 2) { color: var(--blue); -webkit-text-stroke: 0; }
-.order-buttons { display: flex; gap: 12px; margin-top: 18px; }
-.order-buttons .button { flex: 1; padding: 0 14px; }
+.order-buttons { display: grid; gap: 12px; margin-top: 18px; grid-template-columns: 1fr 1fr; }
+.order-buttons > .button { 
+ width: 100%;
+  min-width: 0;
+  min-height: 56px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  margin: 0;
+}
 .line-card { animation: line-in .45s ease-out; }
 @keyframes line-in { from { opacity: 0; transform: translateY(16px); } }
 .cart-bar { display: none; }
