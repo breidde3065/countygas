@@ -33,7 +33,7 @@ export const business: Business = {
 };
 
 const hours: Branch['hours'] = { weekday: ['07:00', '21:00'], sat: ['07:00', '21:00'], sun: ['08:00', '17:00'] };
-const make = (id: string, name: string, n: number): Branch => ({
+const make = (id: string, name: string): Branch => ({
   id,
   name,
   phone: `+254727131012`,
@@ -44,12 +44,12 @@ const make = (id: string, name: string, n: number): Branch => ({
 });
 
 export const branches: Branch[] = [
-  make('gataka', 'Gataka', 1),
-  make('rimpa', 'Rimpa', 2),
-  make('tumaini', 'Tumaini', 3),
-  make('maasai-lodge', 'Maasai Lodge', 4),
-  make('kiserian', 'Kiserian', 5),
-  make('fatima', 'Fatima', 6),
+  make('gataka', 'Gataka'),
+  make('rimpa', 'Rimpa'),
+  make('tumaini', 'Tumaini'),
+  make('maasai-lodge', 'Maasai Lodge'),
+  make('kiserian', 'Kiserian'),
+  make('fatima', 'Fatima'),
 ];
 
 export const sizes: Size[] = [
