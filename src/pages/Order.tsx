@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState,useEffect } from 'react';
 import type { FormEvent, ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { api, buildStatic, useCatalog } from '../api';
@@ -18,7 +18,7 @@ type Receipt = { ref: string; mode: 'delivery' | 'pickup'; lines: { label: strin
 let nextId = 1;
 const normalisePhone = (v: string) => v.replace(/[\s-]/g, '');
 const validPhone = (v: string) => /^(?:\+?254|0)?[17]\d{8}$/.test(normalisePhone(v));
-const label = (l: Line) => `${l.qty} x ${l.size} kg${l.brand ? ` ${l.brand}` : ''}`;
+const label = (l: Line) => `${l.qty} x ${l.size} kg ${l.kind === 'refill' ? 'refill' : 'new cylinder'}${l.brand ? ` (${l.brand})` : ''}`;
 
 
 function Field({ id, label: text, error, hint, children }: { id: string; label: string; error?: string; hint?: string; children: ReactNode }) {
@@ -99,10 +99,17 @@ export default function Order() {
   const [errors, setErrors] = useState<Errors>({});
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState('');
-  const [waUrl, setWaUrl] = useState('');
-  const [receipt, setReceipt] = useState<Receipt | null>(null);
-
+  const saved0= (()=>{try{const v= JSON.parse(window.sessionStorage.getItem('cg-receipt') ?? 'null'); return  v && Date.now() - v.at < 180000 ? v : null; } catch { return null; } })();
+  const [waUrl, setWaUrl] = useState<string>(saved0?.waUrl ?? '');
+  const [receipt, setReceipt] = useState<Receipt | null>(saved0?. receipt ?? null);
+  useEffect(() => { try { if (receipt) window.sessionStorage.setItem('cg-receipt', JSON.stringify({ receipt, waUrl, at: Date.now() })); else window.sessionStorage.removeItem('cg-receipt'); } catch { /* ignore */ } }, [receipt, waUrl]);
   const total = lines.reduce((sum, l) => sum + priceOf(l) * l.qty, 0) + pickedAcc.reduce((t, a) => t + a.p.price * a.qty, 0);
+  const itemCount = lines.reduce((n, l) => n + l.qty, 0) + pickedAcc.reduce((n, a) => n + a.qty, 0);
+  const addItem = () => {
+  const id = nextId++;
+  setLines((ls) => [...ls, { id, size: defaultSize, kind: 'refill', qty: 1, brand: '' }]);
+  window.setTimeout(() => document.getElementById(`line-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80);
+};
   const update = (id: number, patch: Partial<Line>) => setLines((ls) => ls.map((l) => (l.id === id ? { ...l, ...patch } : l)));
   const clampQty = (n: number) => Math.min(20, Math.max(1, n));
 
@@ -121,14 +128,16 @@ export default function Order() {
       return;
     }
 
-    const wa = window.open('', '_blank');
+    //const wa = window.open('', '_blank');
     const summary = (ref?: string) => [
       `New County Gas Order${ref ? `(${ref})` : ''}`,`Name: ${name.trim()}`, `Phone: ${normalisePhone(phone)}`,
       ...lines.map((l) => `• ${label(l)} - ${kes(priceOf(l) * l.qty)}`),
       ...pickedAcc.map((a) => `• ${a.qty} x ${a.p.name} - ${kes(a.p.price * a.qty)}`),
       `Total: ${kes(total)}`, mode === 'delivery' ? `Delivery to: ${location.trim()}` : 'Pickup', `Payment: ${payment}`,
 ].join('\n');
-    const sendWhatsApp = (ref?: string) => { const url = waLink(business.whatsapp, summary(ref)); setWaUrl(url); if (wa) wa.location.href = url; };
+    const sendWhatsApp = (ref?: string) => {
+       const url = waLink(business.whatsapp, summary(ref)); setWaUrl(url);
+       if (!window.open(url,'_blank')) window.location.assign(url); };
     setSending(true); setSendError('');
     
     try {
@@ -205,13 +214,18 @@ export default function Order() {
             <fieldset className="form-block">
               <legend><span className="step-no">1</span>What do you need?</legend>
               {lines.map((l, i) => (
-                <div className="line-card" key={l.id}>
+                <div className="line-card" key={l.id} id={`line-${l.id}`}>
                   <div className="line-head">
                     <strong>Item {i + 1}</strong>
                     {lines.length > 1 && <button type="button" className="linkish" onClick={() => setLines((ls) => ls.filter((x) => x.id !== l.id))}>Remove</button>}
                   </div>
                   <Choices compact name={`size-${l.id}`} label="Size" value={l.size} onChange={(v) => update(l.id, { size: v, brand: '' })}
                     options={sizes.map((s) => ({ value: s.kg, title: `${s.kg} kg` }))} />
+                  <Choices name={`kind-${l.id}`} label="Type" value={l.kind} onChange={(v) => update(l.id, { kind: v as Kind })}
+                  options={[
+                  { value: 'refill', title: 'Refill', text: kes(priceOf({ ...l, kind: 'refill' })) },
+                  { value: 'fresh', title: 'New cylinder', text: kes(priceOf({ ...l, kind: 'fresh' })) },
+                   ]} />
                   <div className="line-fields">
                     <Field id={`brand-${l.id}`} label="Brand" error={i === 0 ? errors.brand : undefined}>
                       <select id={`brand-${l.id}`} value={l.brand} onChange={(e) => update(l.id, { brand: e.target.value })}>
@@ -228,7 +242,7 @@ export default function Order() {
                 </div>
               ))}
               {lines.length < 5 && (
-                <button type="button" className="button button-soft" onClick={() => setLines((ls) => [...ls, { id: nextId++, size: defaultSize, kind: 'refill', qty: 1, brand: '' }])}>
+                <button type="button" className="button button-soft" onClick={addItem}>
                   Add another item
                 </button>
               )}
@@ -279,7 +293,7 @@ export default function Order() {
             </fieldset>
           </div>
 
-          <aside className="panel order-summary" aria-label="Order summary">
+          <aside id="order-summary" className="panel order-summary" aria-label="Order summary">
             <h2 className="panel-title">Summary</h2>
             <dl className="kv">
               {lines.map((l) => (
@@ -290,15 +304,24 @@ export default function Order() {
               <div><dt>Delivery</dt><dd>{mode === 'pickup' ? 'None' : 'Confirmed by our team'}</dd></div>
             </dl>
             <p className="panel-note">We confirm the final price, brand availability and timing with you.</p>
-            <button type="submit" className="button button-dark panel-action" disabled={sending}>{sending ? 'Sending your order…' : 'Send order'}</button>
+            <div className="order-buttons">
+              <button type="submit" className="button button-dark panel-action" disabled={sending}>{sending ? 'Sending your order…' : 'Send order'}</button>
+              <a className="button button-soft" href={`tel:${business.phone}`}>Call us</a>
+            </div>
+           
             {sendError && (
               <div role="alert">
                 <p className="field-error">{sendError}</p>
                 <div className="actions"><a className="button button-soft" href={`tel:${business.phone}`}>Call us</a>{waUrl && <a className="button button-soft" href={waUrl} target="_blank" rel="noopener noreferrer">Open WhatsApp</a>}</div>
               </div>
             )}
-            <p className="panel-note">We save your order details so we can process and track it.</p>
+            <p className="panel-note">Send order saves and opens Whatsapp so you can send us details. </p>
           </aside>
+          <div className="cart-bar" role="status" aria-live="polite">
+          <span className="cart-count" key={itemCount}>{itemCount}</span>
+          <span className="cart-text"><strong>{itemCount === 1 ? '1 item' : `${itemCount} items`}</strong><small>{kes(total)}</small></span>
+          <a className="button" href="#order-summary">View cart</a>
+          </div>
         </form>
       </section>
     </>
