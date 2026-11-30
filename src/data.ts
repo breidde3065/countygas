@@ -21,14 +21,14 @@ export const business: Business = {
   pitch: 'Good gas, delivered close to home.',
   announcement: 'GOOD ENERGY. GOOD PEOPLE. COUNTY GAS.',
   founded: 2015, // placeholder
-  phone: '+254700000000',
-  whatsapp: '254700000000',
-  email: 'hello@countygas.co.ke',
+  phone: '+254727131012',
+  whatsapp: '254727131012',
+  email: 'info@primecountygas.co.ke',
   socials: [
     { label: 'Facebook', href: 'https://facebook.com/' },
-    { label: 'Instagram', href: 'https://instagram.com/' },
+    { label: 'Instagram', href: 'https://www.instagram.com/primecountygas?cnvx=MW54eDI1Y3duYmdqdQ==' },
     { label: 'TikTok', href: 'https://tiktok.com/' },
-    { label: 'X', href: 'https://x.com/' },
+    { label: 'X', href: 'https://x.com/primecountygas' },
   ],
 };
 
@@ -36,8 +36,8 @@ const hours: Branch['hours'] = { weekday: ['07:00', '21:00'], sat: ['07:00', '21
 const make = (id: string, name: string, n: number): Branch => ({
   id,
   name,
-  phone: `+25470000000${n}`,
-  whatsapp: `25470000000${n}`,
+  phone: `+254727131012`,
+  whatsapp: `254727131012`,
   query: `County Gas ${name}`,
   hours,
   delivery: { areas: [], fee: 150, time: '30 to 60 minutes', cutoff: '6 pm' },
