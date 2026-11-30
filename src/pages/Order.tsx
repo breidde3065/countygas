@@ -306,14 +306,14 @@ export default function Order() {
             <p className="panel-note">We confirm the final price, brand availability and timing with you.</p>
             <div className="order-buttons">
               <button type="submit" className="button button-dark panel-action" disabled={sending}>{sending ? 'Sending your order…' : 'Send order'}</button>
-              <a className="button button-soft" href={`tel:${business.phone}`}>Call us</a>
+              <a className="button button-dark" href={`tel:${business.phone}`}>Call us</a>
             </div>
            
             {sendError && (
               <div role="alert">
                 <p className="field-error">{sendError}</p>
-                <div className="actions"><a className="button button-soft" href={`tel:${business.phone}`}>Call us</a>{waUrl && <a className="button button-soft" href={waUrl} target="_blank" rel="noopener noreferrer">Open WhatsApp</a>}</div>
               </div>
+              
             )}
             <p className="panel-note">Send order saves and opens Whatsapp so you can send us details. </p>
           </aside>
